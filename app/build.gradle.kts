@@ -1,3 +1,4 @@
+
 plugins {
     id("com.android.application")
 }
@@ -8,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId = "com.dtcfhch.dhizukutest"
-        minSdk = 23
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
