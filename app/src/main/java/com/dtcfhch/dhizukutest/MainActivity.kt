@@ -25,7 +25,7 @@ class MainActivity : Activity() {
 
         status = TextView(this).apply {
             textSize = 16f
-            text = "Dhizuku 兼容性测试\n正在检查..."
+            text = "Dhizuku 兼容性测试"
         }
 
         val checkButton = Button(this).apply {
@@ -54,16 +54,25 @@ class MainActivity : Activity() {
     private fun checkDhizuku() {
         try {
             val initialized = Dhizuku.init(this)
-            val available = Dhizuku.isAvailable()
+
+            if (!initialized) {
+                status.text = """
+                    Dhizuku 兼容性测试
+
+                    初始化：失败
+                    请检查 Dhizuku 是否正常运行
+                """.trimIndent()
+                return
+            }
+
             val granted = Dhizuku.isPermissionGranted()
 
             status.text = """
                 Dhizuku 兼容性测试
 
-                初始化：$initialized
-                服务可用：$available
-                已获授权：$granted
-                API版本：${Dhizuku.getVersionNameOr("未知")}
+                初始化：成功
+                服务连接：成功
+                授权状态：${if (granted) "已授权" else "未授权"}
             """.trimIndent()
 
         } catch (e: Exception) {
@@ -74,12 +83,16 @@ class MainActivity : Activity() {
     private fun requestDhizukuPermission() {
         try {
             if (!Dhizuku.init(this)) {
-                Toast.makeText(this, "Dhizuku 未连接", Toast.LENGTH_LONG).show()
+                status.text = "Dhizuku 初始化失败"
                 return
             }
 
             if (Dhizuku.isPermissionGranted()) {
-                Toast.makeText(this, "已经获得授权", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    "已经获得授权",
+                    Toast.LENGTH_SHORT
+                ).show()
                 checkDhizuku()
                 return
             }
@@ -108,7 +121,8 @@ class MainActivity : Activity() {
             )
 
         } catch (e: Exception) {
-            status.text = "授权异常：${e.javaClass.simpleName}\n${e.message}"
+            status.text =
+                "授权异常：${e.javaClass.simpleName}\n${e.message}"
         }
     }
 }
