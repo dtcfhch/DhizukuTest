@@ -67,16 +67,26 @@ class MainActivity : Activity() {
 
             val granted = Dhizuku.isPermissionGranted()
 
+            val systemPermission =
+                checkSelfPermission(
+                    "android.permission.UPDATE_DEVICE_MANAGEMENT_RESOURCES"
+                ) == PackageManager.PERMISSION_GRANTED
+
             status.text = """
                 Dhizuku 兼容性测试
 
                 初始化：成功
                 服务连接：成功
-                授权状态：${if (granted) "已授权" else "未授权"}
+                Dhizuku 授权：${if (granted) "已授权" else "未授权"}
+
+                系统权限检测：
+                UPDATE_DEVICE_MANAGEMENT_RESOURCES
+                ${if (systemPermission) "已获得" else "未获得"}
             """.trimIndent()
 
         } catch (e: Exception) {
-            status.text = "检查异常：${e.javaClass.simpleName}\n${e.message}"
+            status.text =
+                "检查异常：${e.javaClass.simpleName}\n${e.message}"
         }
     }
 
