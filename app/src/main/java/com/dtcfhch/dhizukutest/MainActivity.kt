@@ -81,6 +81,12 @@ class MainActivity : Activity() {
                     "android.permission.UPDATE_DEVICE_MANAGEMENT_RESOURCES"
                 ) == PackageManager.PERMISSION_GRANTED
 
+            val serverVersionCode =
+                Dhizuku.getVersionCodeOr(0)
+
+            val serverVersionName =
+                Dhizuku.getVersionNameOr("未知")
+
             status.text = """
                 Dhizuku 兼容性测试
 
@@ -96,6 +102,12 @@ class MainActivity : Activity() {
 
                 DhizukuTest 自身权限：
                 ${if (appPermissionGranted) "已获得" else "未获得"}
+
+                服务端协议版本：
+                $serverVersionCode
+
+                服务端 API 版本：
+                $serverVersionName
             """.trimIndent()
 
         } catch (e: Exception) {
