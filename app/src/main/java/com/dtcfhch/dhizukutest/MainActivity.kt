@@ -67,7 +67,16 @@ class MainActivity : Activity() {
 
             val granted = Dhizuku.isPermissionGranted()
 
-            val systemPermission =
+            val ownerComponent = Dhizuku.getOwnerComponent()
+            val ownerPackage = ownerComponent.packageName
+
+            val ownerPermissionGranted =
+                packageManager.checkPermission(
+                    "android.permission.UPDATE_DEVICE_MANAGEMENT_RESOURCES",
+                    ownerPackage
+                ) == PackageManager.PERMISSION_GRANTED
+
+            val appPermissionGranted =
                 checkSelfPermission(
                     "android.permission.UPDATE_DEVICE_MANAGEMENT_RESOURCES"
                 ) == PackageManager.PERMISSION_GRANTED
@@ -79,9 +88,14 @@ class MainActivity : Activity() {
                 服务连接：成功
                 Dhizuku 授权：${if (granted) "已授权" else "未授权"}
 
-                系统权限检测：
-                UPDATE_DEVICE_MANAGEMENT_RESOURCES
-                ${if (systemPermission) "已获得" else "未获得"}
+                Device Owner：
+                $ownerPackage
+
+                Device Owner 应用权限：
+                ${if (ownerPermissionGranted) "已获得" else "未获得"}
+
+                DhizukuTest 自身权限：
+                ${if (appPermissionGranted) "已获得" else "未获得"}
             """.trimIndent()
 
         } catch (e: Exception) {
