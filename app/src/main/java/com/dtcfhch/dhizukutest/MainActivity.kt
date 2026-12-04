@@ -42,12 +42,19 @@ class MainActivity : Activity() {
             }
         }
 
+        val rootButton = Button(this).apply {
+            text = "Root 权限与系统权限检查"
+            setOnClickListener {
+                checkRoot()
+            }
+        }
+
         layout.addView(status)
         layout.addView(checkButton)
         layout.addView(permissionButton)
+        layout.addView(rootButton)
 
         setContentView(layout)
-
         checkDhizuku()
     }
 
@@ -66,7 +73,6 @@ class MainActivity : Activity() {
             }
 
             val granted = Dhizuku.isPermissionGranted()
-
             val ownerComponent = Dhizuku.getOwnerComponent()
             val ownerPackage = ownerComponent.packageName
 
@@ -104,6 +110,56 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun checkRoot() {
+        status.text = "正在检查 Root 和系统权限……"
+
+        Thread {
+            try {
+                val script = """
+                    echo "===== ROOT 身份 ====="
+                    id
+
+                    echo "===== Dhizuku 权限记录 ====="
+                    dumpsys package com.rosan.dhizuku | grep -i -C 3 UPDATE_DEVICE_MANAGEMENT_RESOURCES
+
+                    echo "===== DhizukuTest 权限记录 ====="
+                    dumpsys package com.dtcfhch.dhizukutest | grep -i -C 3 UPDATE_DEVICE_MANAGEMENT_RESOURCES
+
+                    echo "===== 系统权限定义 ====="
+                    dumpsys package permissions | grep -i -C 3 UPDATE_DEVICE_MANAGEMENT_RESOURCES
+                """.trimIndent()
+
+                val process = ProcessBuilder(
+                    "su",
+                    "-c",
+                    script
+                ).redirectErrorStream(true).start()
+
+                val output = process.inputStream
+                    .bufferedReader()
+                    .use { it.readText() }
+
+                val exitCode = process.waitFor()
+
+                runOnUiThread {
+                    status.text = """
+                        Root 与系统权限检查
+
+                        执行结果：${if (exitCode == 0) "完成" else "退出代码 $exitCode"}
+
+                        $output
+                    """.trimIndent()
+                }
+
+            } catch (e: Exception) {
+                runOnUiThread {
+                    status.text =
+                        "Root 检查异常：${e.javaClass.simpleName}\n${e.message}"
+                }
+            }
+        }.start()
+    }
+
     private fun requestDhizukuPermission() {
         try {
             if (!Dhizuku.init(this)) {
@@ -115,38 +171,4 @@ class MainActivity : Activity() {
                 Toast.makeText(
                     this,
                     "已经获得授权",
-                    Toast.LENGTH_SHORT
-                ).show()
-                checkDhizuku()
-                return
-            }
-
-            Dhizuku.requestPermission(
-                object : DhizukuRequestPermissionListener() {
-                    override fun onRequestPermission(grantResult: Int) {
-                        runOnUiThread {
-                            val message =
-                                if (grantResult == PackageManager.PERMISSION_GRANTED) {
-                                    "Dhizuku 授权成功"
-                                } else {
-                                    "Dhizuku 授权未通过"
-                                }
-
-                            Toast.makeText(
-                                this@MainActivity,
-                                message,
-                                Toast.LENGTH_LONG
-                            ).show()
-
-                            checkDhizuku()
-                        }
-                    }
-                }
-            )
-
-        } catch (e: Exception) {
-            status.text =
-                "授权异常：${e.javaClass.simpleName}\n${e.message}"
-        }
-    }
-}
+       
