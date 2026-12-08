@@ -161,6 +161,7 @@ class MainActivity : Activity() {
     }
 
     private fun requestDhizukuPermission() {
+    private fun requestDhizukuPermission() {
         try {
             if (!Dhizuku.init(this)) {
                 status.text = "Dhizuku 初始化失败"
@@ -171,4 +172,35 @@ class MainActivity : Activity() {
                 Toast.makeText(
                     this,
                     "已经获得授权",
-       
+                    Toast.LENGTH_SHORT
+                ).show()
+
+                status.text = "Dhizuku 已经获得授权"
+                return
+            }
+
+            Dhizuku.requestPermission(
+                object : DhizukuRequestPermissionListener() {
+                    override fun onRequestPermission(grantResult: Int) {
+                        runOnUiThread {
+                            if (grantResult == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                status.text = "Dhizuku 授权成功"
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "授权成功",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } else {
+                                status.text = "Dhizuku 授权未通过"
+                            }
+                        }
+                    }
+                }
+            )
+
+        } catch (e: Exception) {
+            status.text =
+                "Dhizuku 授权异常：${e.javaClass.simpleName}\n${e.message}"
+        }
+    }
+}
