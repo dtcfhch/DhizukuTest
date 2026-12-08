@@ -161,7 +161,6 @@ class MainActivity : Activity() {
     }
 
     private fun requestDhizukuPermission() {
-    private fun requestDhizukuPermission() {
         try {
             if (!Dhizuku.init(this)) {
                 status.text = "Dhizuku 初始化失败"
